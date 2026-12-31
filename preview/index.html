@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>左程云专属 · UI 预览</title>
+<style>
+  :root{
+    --bg:#f3f4f6; --card:#ffffff; --ink:#1f2329; --sub:#8a919f;
+    --brand:#fb7299; --brand-d:#e85c84; --line:#eceef1; --chip:#eef6ff; --chip-ink:#2b7de9;
+  }
+  *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;}
+  body{margin:0;background:#e9ebef;display:flex;justify-content:center;padding:24px;color:var(--ink);}
+  /* 手机外框 */
+  .phone{width:380px;height:760px;background:#fff;border-radius:36px;box-shadow:0 20px 60px rgba(20,20,40,.18);
+    overflow:hidden;display:flex;flex-direction:column;position:relative;border:10px solid #11131a;}
+  .notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:140px;height:22px;background:#11131a;
+    border-bottom-left-radius:14px;border-bottom-right-radius:14px;z-index:30;}
+  /* 顶栏 */
+  .topbar{display:flex;align-items:center;gap:8px;padding:30px 14px 12px;background:var(--brand);color:#fff;}
+  .topbar .title{font-size:17px;font-weight:700;flex:1;}
+  .icon-btn{width:34px;height:34px;border:none;background:rgba(255,255,255,.18);border-radius:10px;color:#fff;
+    font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+  .icon-btn:active{background:rgba(255,255,255,.32);}
+  /* 搜索 */
+  .search{margin:10px 14px;display:flex;align-items:center;gap:8px;background:#f1f2f4;border-radius:12px;padding:9px 12px;}
+  .search input{border:none;background:transparent;outline:none;flex:1;font-size:14px;color:var(--ink);}
+  .search .ph{color:var(--sub);font-size:13px;flex:1;}
+  /* 列表 */
+  .grid{flex:1;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:6px 12px 16px;}
+  .vcard{background:var(--card);border-radius:12px;overflow:hidden;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.05);
+    transition:transform .12s ease;}
+  .vcard:active{transform:scale(.97);}
+  .thumb{height:96px;display:flex;align-items:flex-end;justify-content:space-between;padding:8px;color:#fff;
+    font-size:11px;font-weight:600;}
+  .thumb .dur{background:rgba(0,0,0,.55);padding:2px 6px;border-radius:6px;}
+  .v-meta{padding:8px;}
+  .v-title{font-size:13px;line-height:1.35;max-height:36px;overflow:hidden;font-weight:600;}
+  .v-sub{font-size:11px;color:var(--sub);margin-top:6px;}
+  /* 播放页 */
+  .player{position:absolute;inset:0;background:#fff;display:none;flex-direction:column;z-index:20;}
+  .player.show{display:flex;}
+  .stage{position:relative;width:100%;aspect-ratio:16/9;background:#0d0f14;display:flex;align-items:center;
+    justify-content:center;}
+  .play-tri{width:60px;height:60px;background:rgba(255,255,255,.92);border-radius:50%;display:flex;
+    align-items:center;justify-content:center;}
+  .play-tri::after{content:"";border-left:20px solid #11131a;border-top:12px solid transparent;
+    border-bottom:12px solid transparent;margin-left:5px;}
+  .subtitle{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);max-width:88%;background:rgba(0,0,0,.7);
+    color:#fff;font-size:14px;padding:6px 12px;border-radius:8px;text-align:center;}
+  .ctrl{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#fff;border-top:1px solid var(--line);}
+  .ctrl .bar{flex:1;height:4px;background:#eee;border-radius:4px;position:relative;}
+  .ctrl .bar i{position:absolute;left:0;top:0;height:100%;width:34%;background:var(--brand);border-radius:4px;}
+  .ctrl .t{font-size:11px;color:var(--sub);}
+  .pinfo{padding:14px 16px;}
+  .pinfo h3{margin:6px 0 8px;font-size:15px;}
+  .pinfo .row{display:flex;align-items:center;gap:8px;color:var(--sub);font-size:12px;}
+  .ai-chip{background:var(--chip);color:var(--chip-ink);border:none;border-radius:20px;padding:5px 12px;
+    font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:5px;}
+  .hint{font-size:11px;color:var(--sub);text-align:center;padding:10px;}
+  .scrollbar::-webkit-scrollbar{width:0;}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="notch"></div>
+
+  <!-- 列表页 -->
+  <div class="topbar">
+    <span class="title">左程云专属</span>
+    <button class="icon-btn" title="设置">⚙</button>
+  </div>
+  <div class="search" onclick="alert('在左程云的视频里搜索（不会跑偏到别的 UP 主）')">
+    <span style="color:var(--sub)">🔍</span>
+    <span class="ph">在「8888480」的视频里搜索…</span>
+  </div>
+  <div class="grid scrollbar" id="grid"></div>
+  <div class="hint">进来只有左程云 · 没有推荐 · 不会分心</div>
+
+  <!-- 播放页 -->
+  <div class="player" id="player">
+    <div class="topbar">
+      <button class="icon-btn" onclick="closePlayer()">←</button>
+      <span class="title" id="pTitle" style="font-size:14px"></span>
+      <span class="ai-chip">AI字幕</span>
+    </div>
+    <div class="stage">
+      <div class="play-tri"></div>
+      <div class="subtitle" id="pSub">我们要先理解 next 数组的含义：它存的是「最长的、相等的前后缀长度」。</div>
+    </div>
+    <div class="ctrl">
+      <span class="t">12:04</span>
+      <div class="bar"><i></i></div>
+      <span class="t">35:20</span>
+    </div>
+    <div class="pinfo">
+      <h3 id="pTitle2"></h3>
+      <div class="row">▶ 左程云 · 18.6万播放 · 2025-11-08</div>
+      <div class="row" style="margin-top:8px">字幕：已挂载 AI 字幕（WebVTT）</div>
+    </div>
+    <div class="hint">点左上角 ← 返回列表</div>
+  </div>
+</div>
+
+<script>
+  const videos = [
+    {t:"单调栈经典例题：寻找左右第一个更小数",dur:"41:12",play:"32.1万",date:"2026-03-02",g:["#fb7299","#ff9a9e"]},
+    {t:"KMP 算法到底怎么回退？一次讲透 next 数组",dur:"35:20",play:"18.6万",date:"2025-11-08",g:["#5b86e5","#36d1dc"]},
+    {t:"二叉树递归的宏观思路（别再钻细节）",dur:"28:47",play:"45.2万",date:"2025-09-21",g:["#f7971e","#ffd200"]},
+    {t:"动态规划从入门到放弃再到入门",dur:"52:03",play:"61.0万",date:"2025-12-15",g:["#43cea2","#185a9d"]},
+    {t:"并查集及应用：连通块问题通解",dur:"22:39",play:"12.4万",date:"2026-01-09",g:["#a18cd1","#fbc2eb"]},
+    {t:"堆与优先队列：TopK 问题全梳理",dur:"19:55",play:"27.8万",date:"2025-10-30",g:["#ff6a88","#ff99ac"]},
+    {t:"拓扑排序与关键路径（工程排期）",dur:"24:11",play:"9.3万",date:"2026-02-14",g:["#30cfd0","#330867"]},
+    {t:"线段树入门：区间修改不再怕",dur:"46:30",play:"15.7万",date:"2026-04-19",g:["#f857a6","#ff5858"]},
+  ];
+  const grid = document.getElementById('grid');
+  videos.forEach(v=>{
+    const el = document.createElement('div');
+    el.className='vcard';
+    el.innerHTML = `
+      <div class="thumb" style="background:linear-gradient(135deg,${v.g[0]},${v.g[1]})">
+        <span>左程云</span><span class="dur">${v.dur}</span>
+      </div>
+      <div class="v-meta">
+        <div class="v-title">${v.t}</div>
+        <div class="v-sub">${v.play}播放 · ${v.date}</div>
+      </div>`;
+    el.onclick = ()=>openPlayer(v);
+    grid.appendChild(el);
+  });
+  function openPlayer(v){
+    document.getElementById('pTitle').textContent = v.t.slice(0,14)+'…';
+    document.getElementById('pTitle2').textContent = v.t;
+    document.getElementById('player').classList.add('show');
+  }
+  function closePlayer(){ document.getElementById('player').classList.remove('show'); }
+</script>
+</body>
+</html>
